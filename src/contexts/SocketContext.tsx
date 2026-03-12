@@ -1,5 +1,6 @@
 'use client'
 
+import { apiPath, basePath } from '@/lib/basePath'
 import { useRouter } from 'next/navigation'
 import { ReactNode, createContext, useContext, useEffect, useState } from 'react'
 import { Socket, io } from 'socket.io-client'
@@ -11,6 +12,13 @@ interface SocketContextType {
 }
 
 const SocketContext = createContext<SocketContextType | undefined>(undefined)
+
+// Socket connects to the Audiobookshelf backend (same host as page, BACKEND_PORT); Next.js has no socket server
+function getSocketUrl(): string {
+  if (typeof window === 'undefined') return 'http://localhost:13378'
+  const port = process.env.NEXT_PUBLIC_BACKEND_PORT || '13378'
+  return `${window.location.protocol}//${window.location.hostname}:${port}`
+}
 
 interface SocketProviderProps {
   children: ReactNode
@@ -24,7 +32,9 @@ export function SocketProvider({ children, accessToken }: SocketProviderProps) {
   const [connectionError, setConnectionError] = useState<string | null>(null)
 
   useEffect(() => {
-    const socketInstance = io()
+    const url = getSocketUrl()
+    const path = basePath ? `${basePath}/socket.io` : '/socket.io'
+    const socketInstance = io(url, { path })
     setSocket(socketInstance)
 
     const handleConnect = () => {
@@ -52,7 +62,7 @@ export function SocketProvider({ children, accessToken }: SocketProviderProps) {
     const handleAuthFailed = async () => {
       console.log('Socket auth failed. Attempting silent token refresh.')
       try {
-        const res = await fetch('/internal-api/refresh', {
+        const res = await fetch(apiPath('/internal-api/refresh'), {
           headers: {
             Accept: 'application/json'
           }

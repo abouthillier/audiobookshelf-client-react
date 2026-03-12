@@ -30,6 +30,17 @@ module.exports.config = {
 }
 ```
 
+#### Connecting to an existing Audiobookshelf server (e.g. Docker)
+
+If your ABS server runs separately (e.g. in Docker) and you want to run the React client with `npm run dev` and have it talk to that server:
+
+1. Copy `env.example` to `.env.local`.
+2. Set `PORT` to the host port your server uses (e.g. `13378` if Docker maps `13378:80`).
+3. If the server uses a context path (e.g. `CONTEXT_PATH=/audiobookshelf`), set `BASE_PATH=/audiobookshelf` in `.env.local`.
+4. Run `npm run dev` in this repo and open the URL Next.js prints (e.g. http://localhost:3000). The React app will call your existing server for login and API.
+
+Note: The official Docker image does not run the React client with HMR; it serves the built Vue client. Using `.env.local` lets you develop the React client locally while pointing at any ABS instance.
+
 #### Running in prod
 
 1. `npm run build` this NextJS app

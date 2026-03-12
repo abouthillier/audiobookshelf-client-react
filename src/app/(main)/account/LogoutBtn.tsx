@@ -1,6 +1,7 @@
 'use client'
 
 import Btn from '@/components/ui/Btn'
+import { apiPath } from '@/lib/basePath'
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
@@ -14,7 +15,7 @@ export default function LogoutBtn() {
     setLoading(true)
     try {
       // Calls the Abs server logout endpoint and clears the NextJS server cookies
-      const res = await fetch('/internal-api/logout', {
+      const res = await fetch(apiPath('/internal-api/logout'), {
         method: 'POST'
       })
       if (!res.ok) {

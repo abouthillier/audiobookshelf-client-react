@@ -5,6 +5,7 @@ import ContextMenuDropdown, { ContextMenuDropdownItem } from '@/components/ui/Co
 import DataTable from '@/components/ui/DataTable'
 import CollapsibleSection from '@/components/widgets/CollapsibleSection'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
+import { apiPath } from '@/lib/basePath'
 import { secondsToTimestamp } from '@/lib/datefns'
 import { bytesPretty } from '@/lib/string'
 import { AudioFile, AudioTrack, BookLibraryItem, User } from '@/types/api'
@@ -142,7 +143,7 @@ export default function AudioTracksTable({ libraryItem, user, keepOpen = false, 
               onAction={({ action }) => {
                 if (action === 'download') {
                   const link = document.createElement('a')
-                  link.href = `/internal-api/items/${libraryItem.id}/file/${row.audioFile?.ino}/download`
+                  link.href = apiPath(`/internal-api/items/${libraryItem.id}/file/${row.audioFile?.ino}/download`)
                   link.download = row.metadata.filename
                   document.body.appendChild(link)
                   link.click()

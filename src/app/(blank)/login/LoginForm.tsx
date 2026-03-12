@@ -3,6 +3,7 @@
 import Btn from '@/components/ui/Btn'
 import TextInput from '@/components/ui/TextInput'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
+import { apiPath } from '@/lib/basePath'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useState } from 'react'
 
@@ -21,14 +22,13 @@ export default function LoginForm() {
       setError('')
       setLoading(true)
       try {
-        const res = await fetch('/internal-api/login', {
+        const res = await fetch(apiPath('/internal-api/login'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username, password })
         })
         if (!res.ok) {
-          const data = await res.json()
-          console.error('[LoginForm] Error:', res.statusText, data?.error)
+          const data = await res.json().catch(() => ({}))
           setError(data?.error || t('ErrorLoginFailed'))
           setLoading(false)
           return

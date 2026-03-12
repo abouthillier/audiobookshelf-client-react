@@ -9,6 +9,7 @@ import {
   toggleFinishedAction
 } from '@/app/actions/mediaActions'
 import { useMediaContext } from '@/contexts/MediaContext'
+import { useEReader } from '@/contexts/EReaderContext'
 import { useGlobalToast } from '@/contexts/ToastContext'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 import type { EReaderDevice, LibraryItem, MediaProgress, PodcastEpisode, UserPermissions } from '@/types/api'
@@ -64,6 +65,7 @@ export function useMediaCardActions({
   const t = useTypeSafeTranslations()
   const { showToast } = useGlobalToast()
   const { addItemToQueue, removeItemFromQueue, playItem } = useMediaContext()
+  const { setShow, setSelectedLibraryItem, setEbookFileId, setKeepProgress } = useEReader()
   const [processing, setProcessing] = useState(false)
   const [isPending, startTransition] = useTransition()
   const [confirmState, setConfirmState] = useState<ConfirmState | null>(null)
@@ -129,8 +131,13 @@ export function useMediaCardActions({
     startTransition(async () => {
       try {
         setProcessing(true)
-        await getExpandedLibraryItemAction(libraryItem.id)
-        showToast('E-reader is not implemented yet.', { type: 'info' })
+        const expandedLibraryItem = await getExpandedLibraryItemAction(libraryItem.id)
+        
+        // Set the e-reader state and show it
+        setSelectedLibraryItem(expandedLibraryItem)
+        setKeepProgress(true)
+        setEbookFileId(null) // Will use the first ebook file by default
+        setShow(true)
       } catch (error) {
         console.error('Failed to load library item for e-reader', error)
         showToast('Failed to load item for e-reader.', { type: 'error' })
@@ -138,7 +145,7 @@ export function useMediaCardActions({
         setProcessing(false)
       }
     })
-  }, [libraryItem.id, showToast])
+  }, [libraryItem.id, getExpandedLibraryItemAction, setSelectedLibraryItem, setKeepProgress, setEbookFileId, setShow, showToast])
 
   const toggleFinished = useCallback(
     (confirmed: boolean) => {
@@ -195,6 +202,8 @@ export function useMediaCardActions({
         removeItemFromQueue({ libraryItemId: libraryItem.id, episodeId })
       } else if (action === 'openCollections' || action === 'openPlaylists' || action === 'openShare') {
         showToast('This action is not implemented yet.', { type: 'info' })
+      } else if (action === 'readEbook') {
+        handleReadEBook()
       } else if (action === 'sendToDevice') {
         const deviceName = data?.deviceName
         if (!deviceName) return
@@ -301,6 +310,7 @@ export function useMediaCardActions({
       addItemToQueue,
       author,
       episodeForQueue,
+      handleReadEBook,
       libraryItem.id,
       libraryItem.libraryId,
       media,
@@ -343,6 +353,13 @@ export function useMediaCardActions({
       }
 
       const ebookFormat = (media as { ebookFormat?: string }).ebookFormat
+      if (ebookFormat) {
+        items.push({
+          text: t('ButtonRead'),
+          func: 'readEbook'
+        })
+      }
+      
       if (ebookFormat && ereaderDevices?.length) {
         items.push({
           text: t('LabelSendEbookToDevice'),

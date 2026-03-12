@@ -3,6 +3,7 @@
 import Btn from '@/components/ui/Btn'
 import IconBtn from '@/components/ui/IconBtn'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
+import { apiPath } from '@/lib/basePath'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useState } from 'react'
@@ -29,7 +30,7 @@ export default function AppBarNav({ userCanUpload, isAdmin, username }: AppBarNa
   const handleLogout = useCallback(async () => {
     try {
       // Calls the Abs server logout endpoint and clears the NextJS server cookies
-      const res = await fetch('/internal-api/logout', {
+      const res = await fetch(apiPath('/internal-api/logout'), {
         method: 'POST'
       })
       if (!res.ok) {

@@ -228,7 +228,8 @@ function MediaCard(props: MediaCardProps) {
     !isStreaming(libraryItem.id, episode?.id ?? null) &&
     (numTracks > 0 || !!episode || !!libraryItem.recentEpisode)
 
-  const showReadButton = !isSelectionMode && !showPlayButton && isBookMedia(media) && !!media.ebookFormat
+  const showReadButton = !isSelectionMode && !showPlayButton && isBookMedia(media) &&
+    (libraryItem.libraryFiles?.some((file: any) => file.fileType === 'ebook') || !!media.ebookFormat)
 
   const { processing, isPending, confirmState, closeConfirm, handlePlay, handleReadEBook, handleMoreAction, moreMenuItems } = useMediaCardActions({
     libraryItem,

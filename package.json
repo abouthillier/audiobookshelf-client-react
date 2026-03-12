@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --hostname 0.0.0.0",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -21,6 +21,8 @@
     "clsx": "^2.1.1",
     "cronstrue": "^3.3.0",
     "date-fns": "^4.1.0",
+    "epub": "^2.1.1",
+    "epubjs": "^0.3.93",
     "hls.js": "^1.6.15",
     "next": "^15.5.9",
     "next-intl": "^4.3.4",

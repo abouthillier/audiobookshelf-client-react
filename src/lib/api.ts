@@ -84,10 +84,12 @@ const AccessTokenExpiry = parseInt(process.env.ACCESS_TOKEN_EXPIRY || '') || 12 
 export function getServerBaseUrl() {
   let host = process.env.HOST || 'localhost'
   if (host === '0.0.0.0') {
-    // Convert "all interfaces" address to localhost for internal API calls
     host = 'localhost'
   }
-  return `http://${host}:${process.env.PORT || '3333'}`
+  // Use BACKEND_PORT so Next.js dev server (which may set PORT=3001) doesn't override the ABS server port
+  const port = process.env.BACKEND_PORT || process.env.PORT
+  const basePath = (process.env.BASE_PATH || '').replace(/\/$/, '')
+  return `http://${host}:${port}${basePath}`
 }
 
 /**

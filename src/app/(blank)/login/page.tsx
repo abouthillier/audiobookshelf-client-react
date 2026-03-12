@@ -4,19 +4,24 @@ import ServerInitForm from './ServerInitForm'
 
 export const dynamic = 'force-dynamic'
 
-export default async function LoginPage() {
-  try {
-    const status = await getServerStatus()
-    const isServerInitialized = !!status?.isInit
+const STATUS_TIMEOUT_MS = 5000
 
-    return (
-      <div className="min-h-full flex items-center justify-center -mt-[var(--header-height)]">{isServerInitialized ? <LoginForm /> : <ServerInitForm />}</div>
-    )
-  } catch (error) {
-    return (
-      <div className="min-h-full flex items-center justify-center">
-        <div className="text-red-500 text-center text-sm mb-4">{error instanceof Error ? error.message : 'Server error'}</div>
-      </div>
-    )
+export default async function LoginPage() {
+  let isServerInitialized = true // default: show login so page never hangs
+  try {
+    const status = await Promise.race([
+      getServerStatus(),
+      new Promise<null>((_, reject) => setTimeout(() => reject(new Error('timeout')), STATUS_TIMEOUT_MS))
+    ])
+    isServerInitialized = !!status?.isInit
+  } catch {
+    // Timeout or network error: show login form so user can try (backend may be slow/unreachable)
+    isServerInitialized = true
   }
+
+  return (
+    <div className="min-h-full flex items-center justify-center -mt-[var(--header-height)]">
+      {isServerInitialized ? <LoginForm /> : <ServerInitForm />}
+    </div>
+  )
 }

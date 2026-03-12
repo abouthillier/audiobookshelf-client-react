@@ -6,6 +6,7 @@ import { MultiSelect, MultiSelectItem } from '@/components/ui/MultiSelect'
 import LanguageDropdown from '@/components/widgets/LanguageDropdown'
 import { useGlobalToast } from '@/contexts/ToastContext'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
+import { apiPath } from '@/lib/basePath'
 import { formatJsDate } from '@/lib/datefns'
 import { BookshelfView, ServerSettings } from '@/types/api'
 import { useRouter } from 'next/navigation'
@@ -111,7 +112,7 @@ export default function SettingsClient(props: SettingsClientProps) {
       }
 
       // Set the language cookie
-      await fetch('/internal-api/set-language', {
+      await fetch(apiPath('/internal-api/set-language'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

@@ -8,6 +8,7 @@ import DataTable from '@/components/ui/DataTable'
 import CollapsibleSection from '@/components/widgets/CollapsibleSection'
 import { useGlobalToast } from '@/contexts/ToastContext'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
+import { apiPath } from '@/lib/basePath'
 import { bytesPretty } from '@/lib/string'
 import { AudioFile, BookLibraryItem, LibraryFile, PodcastLibraryItem, User } from '@/types/api'
 import { useCallback, useEffect, useMemo, useState, useTransition } from 'react'
@@ -125,7 +126,7 @@ export default function LibraryFilesTable({ libraryItem, user, keepOpen = false,
 
   const handleDownload = useCallback(
     (file: LibraryFileWithAudio) => {
-      const downloadUrl = `/internal-api/items/${libraryItem.id}/file/${file.ino}/download`
+      const downloadUrl = apiPath(`/internal-api/items/${libraryItem.id}/file/${file.ino}/download`)
       const link = document.createElement('a')
       link.href = downloadUrl
       link.download = file.metadata.filename
